@@ -8,7 +8,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -123,10 +126,27 @@ fun NuvioSurfaceCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
+    val glassColor = tokens.colors.surface
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = tokens.colors.surface,
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (usesNuvioLiquidGlass) Modifier.nuvioLiquidGlass(tokens.shapes.card, glassColor) else Modifier),
+        color = if (usesNuvioLiquidGlass) Color.Transparent else glassColor,
         shape = tokens.shapes.card,
+        border = if (usesNuvioLiquidGlass) {
+            BorderStroke(
+                0.75.dp,
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.2f),
+                        tokens.colors.accent.copy(alpha = 0.13f),
+                        Color.White.copy(alpha = 0.04f),
+                    ),
+                ),
+            )
+        } else {
+            null
+        },
         tonalElevation = tonalElevation.dp,
         shadowElevation = tokens.elevation.flat,
     ) {
@@ -262,9 +282,29 @@ fun NuvioIconActionButton(
     val tokens = MaterialTheme.nuvio
     IconButton(
         modifier = modifier
+            .then(
+                if (usesNuvioLiquidGlass) {
+                    Modifier.nuvioLiquidGlass(tokens.shapes.avatar, tokens.colors.surface, interactive = true)
+                } else {
+                    Modifier
+                },
+            )
             .background(
-                color = tokens.colors.background.copy(alpha = 0.001f),
+                color = if (usesNuvioLiquidGlass) Color.Transparent else tokens.colors.background.copy(alpha = 0.001f),
                 shape = tokens.shapes.avatar,
+            )
+            .then(
+                if (usesNuvioLiquidGlass) {
+                    Modifier.border(
+                        width = 0.75.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.04f)),
+                        ),
+                        shape = tokens.shapes.avatar,
+                    )
+                } else {
+                    Modifier
+                },
             ),
         onClick = onClick,
     ) {
@@ -293,7 +333,27 @@ fun NuvioBackButton(
         modifier = modifier
             .size(buttonSize)
             .clip(shape)
-            .background(containerColor)
+            .then(
+                if (usesNuvioLiquidGlass) {
+                    Modifier.nuvioLiquidGlass(shape, containerColor, interactive = true)
+                } else {
+                    Modifier
+                },
+            )
+            .background(if (usesNuvioLiquidGlass) Color.Transparent else containerColor)
+            .then(
+                if (usesNuvioLiquidGlass) {
+                    Modifier.border(
+                        width = 0.75.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.04f)),
+                        ),
+                        shape = shape,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -318,13 +378,30 @@ fun NuvioPrimaryButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(NuvioTokens.Space.s48 + NuvioTokens.Space.s4),
+            .height(NuvioTokens.Space.s48 + NuvioTokens.Space.s4)
+            .then(
+                if (usesNuvioLiquidGlass) {
+                    Modifier.nuvioLiquidGlass(tokens.shapes.button, tokens.colors.accent, interactive = enabled)
+                } else {
+                    Modifier
+                },
+            ),
         enabled = enabled,
         shape = tokens.shapes.button,
+        border = if (usesNuvioLiquidGlass) {
+            BorderStroke(
+                0.75.dp,
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.24f), tokens.colors.accent.copy(alpha = 0.12f)),
+                ),
+            )
+        } else {
+            null
+        },
         colors = ButtonDefaults.buttonColors(
-            containerColor = tokens.colors.accent,
+            containerColor = if (usesNuvioLiquidGlass) Color.Transparent else tokens.colors.accent,
             contentColor = tokens.colors.onAccent,
-            disabledContainerColor = tokens.colors.accent.copy(alpha = tokens.opacity.disabled),
+            disabledContainerColor = if (usesNuvioLiquidGlass) Color.Transparent else tokens.colors.accent.copy(alpha = tokens.opacity.disabled),
             disabledContentColor = tokens.colors.onAccent.copy(alpha = tokens.opacity.disabled),
         ),
     ) {
@@ -356,7 +433,15 @@ fun NuvioInputField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (usesNuvioLiquidGlass) {
+                    Modifier.nuvioLiquidGlass(shape, tokens.colors.surfaceCard)
+                } else {
+                    Modifier
+                },
+            ),
         singleLine = true,
         shape = shape,
         placeholder = {
@@ -371,8 +456,8 @@ fun NuvioInputField(
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = tokens.colors.borderFocus,
             unfocusedBorderColor = tokens.colors.borderDefault,
-            focusedContainerColor = tokens.colors.surfaceCard,
-            unfocusedContainerColor = tokens.colors.surfaceCard,
+            focusedContainerColor = if (usesNuvioLiquidGlass) Color.Transparent else tokens.colors.surfaceCard,
+            unfocusedContainerColor = if (usesNuvioLiquidGlass) Color.Transparent else tokens.colors.surfaceCard,
             cursorColor = tokens.colors.accent,
         ),
     )
@@ -387,8 +472,23 @@ fun NuvioInfoBadge(
     Box(
         modifier = modifier
             .background(
-                color = tokens.colors.surfaceCard,
+                color = if (usesNuvioLiquidGlass) Color.Transparent else tokens.colors.surfaceCard,
                 shape = tokens.shapes.chip,
+            )
+            .then(
+                if (usesNuvioLiquidGlass) {
+                    Modifier
+                        .border(
+                            width = 0.75.dp,
+                            brush = Brush.verticalGradient(
+                                listOf(Color.White.copy(alpha = 0.2f), Color.White.copy(alpha = 0.04f)),
+                            ),
+                            shape = tokens.shapes.chip,
+                        )
+                        .nuvioLiquidGlass(tokens.shapes.chip, tokens.colors.surfaceCard)
+                } else {
+                    Modifier
+                },
             )
             .padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s6),
     ) {
